@@ -6,6 +6,10 @@
  * $settings = array of current settings
  */
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
+
+// Settings set in wp-config.php are read-only and not submitted (no name attribute)
+$overrides = FrontPup::get_instance()->get_clear_cache_overrides();
+$set_in_wp_config = '<span class="frontpup-wp-config">' . esc_html__('Set in wp-config.php', 'frontpup') . '</span>';
 ?>
 
 <table class="form-table">
@@ -16,13 +20,18 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
         <input
           type="checkbox"
           id="csd_enable_feature"
+          <?php if( $overrides['clear_cache_enabled'] ) { ?>
+          disabled
+          <?php } else { ?>
           name="<?php echo esc_attr($this->settings_key); ?>[clear_cache_enabled]"
+          <?php } ?>
           value="1"
           onclick="document.getElementById('frontpup-credentials-input-container').style.display = this.checked ? '' : 'none';"
           <?php checked( isset( $settings['clear_cache_enabled'] ) && $settings['clear_cache_enabled'] ); ?>
         />
         <?php echo esc_html__('Enable Clear Cache', 'frontpup'); ?>
       </label>
+      <?php if( $overrides['clear_cache_enabled'] ) { echo $set_in_wp_config; } ?>
       <p>
         <?php echo esc_html( __('The Clear CloudFront Cache feature will invalidate the entire CloudFront cache when selected.', 'frontpup') ); ?>
       </p>
@@ -124,12 +133,17 @@ ul.frontpup-post-types {
     <td>
       <input
         type="text"
+        <?php if( $overrides['distribution_id'] ) { ?>
+        readonly
+        <?php } else { ?>
         name="<?php echo esc_attr($this->settings_key); ?>[distribution_id]"
+        <?php } ?>
         value="<?php echo esc_attr($settings['distribution_id'] ?? ''); ?>"
         placeholder=""
         class="regular-text"
 
       />
+      <?php if( $overrides['distribution_id'] ) { echo $set_in_wp_config; } ?>
       <p>
         <?php echo esc_html(__('Example: d111111abcdef8', 'frontpup')); ?>
       </p>
@@ -139,6 +153,28 @@ ul.frontpup-post-types {
   <tr>
     <th scope="row"><?php echo esc_html__('Credentials Method', 'frontpup'); ?></th>
     <td>
+      <?php if( $overrides['credentials'] ) { ?>
+      <?php echo esc_html__('IAM Access Keys', 'frontpup'); ?>
+      <?php echo $set_in_wp_config; ?>
+    </td>
+  </tr>
+  <tr>
+    <th scope="row"><?php echo esc_html__('AWS Access Key ID', 'frontpup'); ?></th>
+    <td>
+      <input
+        type="text"
+        readonly
+        value="<?php echo esc_attr( '****' . substr( FrontPup::get_define( 'FRONTPUP_ACCESS_KEY_ID' ), -4 ) ); ?>"
+        class="regular-text"
+      />
+      <?php echo $set_in_wp_config; ?>
+    </td>
+  </tr>
+  <tr>
+    <th scope="row"><?php echo esc_html__('AWS Secret Access Key', 'frontpup'); ?></th>
+    <td>
+      <?php echo $set_in_wp_config; ?>
+      <?php } else { ?>
       <fieldset>
         <label>
           <input
@@ -185,10 +221,12 @@ ul.frontpup-post-types {
           <?php echo esc_html(__('This method allows you to provide AWS Access Keys directly in the settings below.', 'frontpup')); ?>
         </p>
       </fieldset>
+      <?php } ?>
     </td>
   </tr>
 </table>
 
+<?php if( !$overrides['credentials'] ) { ?>
 <table class="form-table" id="frontpup-wp-config" style="<?php echo ( isset( $settings['credentials_mode'] ) && $settings['credentials_mode'] === 'wpconfig' ) ? '' : 'display:none;'; ?>">
   <tr class="csd-credentials">
     <th scope="row">Credentials in wp-config.php</th>
@@ -234,6 +272,7 @@ define('FRONTPUP_SECRET_ACCESS_KEY', '&lt;YOUR-SECRET-ACCESS-KEY&gt;');
     </td>
   </tr>
 </table>
+<?php } ?>
 
 
 <table class="form-table" id="frontpup-full-aws-sdk">
@@ -356,6 +395,14 @@ function frontpup_select_credentials_mode() {
 }
 .frontpup-settings .submit {
     margin-top: 0;
+}
+.frontpup-settings .frontpup-wp-config {
+    color: #646970;
+    font-style: italic;
+    margin-left: 8px;
+}
+.frontpup-settings td > .frontpup-wp-config:first-child {
+    margin-left: 0;
 }
 
 </style>

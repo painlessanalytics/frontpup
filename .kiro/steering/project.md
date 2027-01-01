@@ -56,8 +56,11 @@ images/                       # Plugin images
 | `FRONTPUP_REGION` | `'us-east-1'` | Default AWS region |
 | `FRONTPUP_PLUGIN_PATH` | `plugin_dir_path(__FILE__)` | Absolute path to plugin root |
 | `FRONTPUP_DEBUG` | _(undefined)_ | Enable debug `X-Front-Pup` response headers |
-| `FRONTPUP_ACCESS_KEY_ID` | _(undefined)_ | AWS key for `wpconfig` credential mode |
-| `FRONTPUP_SECRET_ACCESS_KEY` | _(undefined)_ | AWS secret for `wpconfig` credential mode |
+| `FRONTPUP_DISTRIBUTION_ID` | _(undefined)_ | CloudFront distribution ID, overrides the saved one |
+| `FRONTPUP_ACCESS_KEY_ID` | _(undefined)_ | AWS key, overrides the saved credential mode when the secret is set too |
+| `FRONTPUP_SECRET_ACCESS_KEY` | _(undefined)_ | AWS secret, overrides the saved credential mode when the key is set too |
+
+Read the clear cache settings with `FrontPup::get_clear_cache_settings()`, which applies these, not with `get_option()`.
 
 ## WordPress Options (Database)
 

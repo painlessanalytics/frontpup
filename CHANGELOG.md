@@ -13,6 +13,19 @@ and this plugin adheres loosely to [Semantic Versioning](https://semver.org/).
 
 TBD
 
+## [1.9] - Unreleased
+
+Clear the cache from the block editor, and configure FrontPup from wp-config.php.
+
+- **Changed behavior:** if `FRONTPUP_ACCESS_KEY_ID` and `FRONTPUP_SECRET_ACCESS_KEY` are both set in wp-config.php, they are now always used. Before, they were only used when the credentials method was "IAM Access Keys saved in wp-config.php". If you have these defines but use an IAM role or keys saved in the database, remove the defines before updating
+- Added "Clear CloudFront Cache" to the options menu (three dots) of the post and site editors, for when the admin bar is hidden. WordPress 7.2 and newer list it under "Panels"
+- Added the `FRONTPUP_DISTRIBUTION_ID` define to set the CloudFront distribution ID in wp-config.php. It overrides the saved distribution ID
+- Clearing the cache is enabled automatically when `FRONTPUP_DISTRIBUTION_ID`, `FRONTPUP_ACCESS_KEY_ID` and `FRONTPUP_SECRET_ACCESS_KEY` are all set, no settings need to be saved
+- Settings set in wp-config.php are read-only on the Clear Cache Settings page. Values saved earlier are kept, and values from wp-config.php are never saved to the database
+- Empty defines are treated as not set
+- Fixed "Test credentials, clear cache upon saving" doing nothing the first time the settings are saved
+- Tested with WordPress 7.2
+
 ## [1.8] - 2026-08-31
 
 Add IAM Policy Generator page.

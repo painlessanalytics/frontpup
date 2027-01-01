@@ -3,8 +3,8 @@ Contributors: painlessanalytics, amandato
 Donate link: https://www.painlessanalytics.com/frontpup-cloudfront-wordpress-plugin/
 Tags: cloudfront, aws, cdn, amazon, lightsail
 Requires at least: 6.0
-Tested up to: 7.1
-Stable tag: 1.8
+Tested up to: 7.2
+Stable tag: 1.9
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -24,7 +24,9 @@ You __must__ be using the Amazon Web Services (AWS) [CloudFront](https://aws.ama
 == FrontPup Features ==
 
 * Non-intrusive Clear Cache (new) admin bar menu option, now you can clear the cache in any view without impacting other work.
+* Clear the cache from the block editor options menu, also in fullscreen mode
 * Clear CloudFront Cache (creates an Invalidation request)
+* Optional configuration from wp-config.php
 * Utilize the new Cache Tags feature by WordPress post-type
 * Set no-cache headers for all pages (great for development or testing)
 * Set public and private Cache-Control headers for caching in CloudFront and Browsers
@@ -32,6 +34,8 @@ You __must__ be using the Amazon Web Services (AWS) [CloudFront](https://aws.ama
 
 === Non-intrusive Clear Cache (new) ===
 The Non-intrusive Clear Cache admin bar menu option can clear your cache in any view without causing any disruption to your work. The *Clear CloudFront Cache* option is found under the "FrontPup" menu. Requests are performed behind the scenes. The returned status is added to the menu bar as an italics message in the menu. Feedback is reported with the icon to the left of the FrontPup menu option.
+
+The same option is in the options menu (three dots, top right) of the post and site editors, where the admin bar can be hidden. In WordPress 7.2 and newer it is under "Panels" in that menu. Your unsaved changes are not affected.
 
 == Turbocharge your WordPress Website with CloudFront ==
 Using Amazon CloudFront in front of your WordPress website offers significant benefits by improving performance, security, and scalability. CloudFront is a Delivery Network (CDN) with over 750+ Points of Presence (PoPs) around the world plus over 1,100 PoPs within ISP networks. This highly optimized network makes it _extremely efficient_ at delivering your website to your visitors anywhere around the world. "PoP" locations are designed to reduce latency by caching content closer to your site's visitors.
@@ -94,6 +98,20 @@ FrontPup is developed and maintained by [Angelo Mandato](https://angelo.mandato.
 
 If you configure Clear Cache Settings, you can now use the FrontPup admin bar menu option to quickly clear the cache. This action uses AJAX and will perform the action without leaving the page or disrupting your work.
 
+= Configuration in wp-config.php (optional) =
+
+Add any of these lines to your wp-config.php, above the line that says "stop editing":
+
+`define('FRONTPUP_DISTRIBUTION_ID', '<YOUR-DISTRIBUTION-ID>');
+define('FRONTPUP_ACCESS_KEY_ID', '<YOUR-ACCESS-KEY-ID>');
+define('FRONTPUP_SECRET_ACCESS_KEY', '<YOUR-SECRET-ACCESS-KEY>');`
+
+* Values in wp-config.php override the saved settings. Those fields are read-only on the Clear Cache Settings page.
+* The two access key defines are used when both are set, whatever credentials method is saved.
+* When all three are set, clearing the cache is enabled automatically.
+* If you use an IAM role, set only the distribution ID.
+* On a multisite network, the values apply to every site.
+
 == Frequently Asked Questions ==
 
 = Do I need an AWS CloudFront to use this plugin? =
@@ -134,6 +152,19 @@ The FrontPup plugin is maintained on GitHub [https://github.com/painlessanalytic
 The FrontPup plugin is developed with assistance from [Kiro](https://kiro.dev), an AI-powered agentic IDE.
 
 Changelog
+
+ = 1.9 =
+
+ Clear the cache from the block editor, and configure FrontPup from wp-config.php.
+
+ - Released: TBD
+ - Tested with WordPress 7.2
+ - CHANGED: If FRONTPUP_ACCESS_KEY_ID and FRONTPUP_SECRET_ACCESS_KEY are both set in wp-config.php, they are now always used, whatever credentials method is saved. If you have these defines but use an IAM role or keys saved in the database, remove the defines before updating.
+ - Added "Clear CloudFront Cache" to the options menu (three dots) of the post and site editors
+ - Added the FRONTPUP_DISTRIBUTION_ID define to set the distribution ID in wp-config.php
+ - Clearing the cache is enabled automatically when the distribution ID and both access keys are set in wp-config.php
+ - Settings set in wp-config.php are read-only on the settings page and are never saved to the database
+ - Fixed "Test credentials, clear cache upon saving" doing nothing the first time the settings are saved
 
  = 1.8 =
 
@@ -237,6 +268,9 @@ Released: 2026-01-08
 The entire changelog is available on GitHub: [https://github.com/painlessanalytics/frontpup/blob/main/CHANGELOG.md](https://github.com/painlessanalytics/frontpup/blob/main/CHANGELOG.md)
 
 == Upgrade Notice ==
+
+= 1.9 =
+If FRONTPUP_ACCESS_KEY_ID and FRONTPUP_SECRET_ACCESS_KEY are both set in wp-config.php, they are now always used, even if you chose another credentials method. Remove them before updating if you do not want this.
 
 = 1.0 =
 Nothing to update, this is the first version.

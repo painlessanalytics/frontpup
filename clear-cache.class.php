@@ -59,10 +59,12 @@ class FrontPup_Clear_Cache {
     $mode = isset($this->settings['credentials_mode']) ? $this->settings['credentials_mode'] : 'policy';
     switch( $mode ) {
       case 'wpconfig': {
-        if( defined('FRONTPUP_ACCESS_KEY_ID') && defined('FRONTPUP_SECRET_ACCESS_KEY') ) {
+        $access_key_id = FrontPup::get_define( 'FRONTPUP_ACCESS_KEY_ID' );
+        $secret_access_key = FrontPup::get_define( 'FRONTPUP_SECRET_ACCESS_KEY' );
+        if( $access_key_id !== '' && $secret_access_key !== '' ) {
             $initOptions['credentials'] = [
-              'key'    => FRONTPUP_ACCESS_KEY_ID,
-              'secret' => FRONTPUP_SECRET_ACCESS_KEY,
+              'key'    => $access_key_id,
+              'secret' => $secret_access_key,
             ];
         } else {
             $this->set_last_error( 'FRONTPUP_ACCESS_KEY_ID or FRONTPUP_SECRET_ACCESS_KEY not defined in wp-config.php' );
