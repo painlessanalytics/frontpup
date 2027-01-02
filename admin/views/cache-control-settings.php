@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 	<th scope="row"><?php echo esc_html(__( 'Cache-Control', 'frontpup' )); ?></th>
 	<td>
 		<fieldset class="structure-selection">
-			<legend class="screen-reader-text"><?php echo 'test'; ?></legend>
+			<legend class="screen-reader-text"><?php echo esc_html(__( 'Cache-Control', 'frontpup' )); ?></legend>
 			<div class="row">
 				<input id="cachecontrol-input-none"
 					name="<?php echo esc_attr($this->settings_key); ?>[cachecontrol]" aria-describedby="cachecontrol-input-none-description"
@@ -32,7 +32,6 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 				</div>
 			</div><!-- .row -->
 
-            <legend class="screen-reader-text"><?php echo 'test'; ?></legend>
 			<div class="row">
 				<input id="cachecontrol-input-nocache"
 					name="<?php echo esc_attr($this->settings_key); ?>[cachecontrol]" aria-describedby="cachecontrol-input-nocache-description"
@@ -50,7 +49,6 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 				</div>
 			</div><!-- .row -->
 
-            <legend class="screen-reader-text"><?php echo 'test'; ?></legend>
 			<div class="row">
 				<input id="cachecontrol-input-browser"
 					name="<?php echo esc_attr($this->settings_key); ?>[cachecontrol]" aria-describedby="cachecontrol-input-browser-description"
@@ -69,7 +67,6 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 				</div>
 			</div><!-- .row -->
 
-            <legend class="screen-reader-text"><?php echo 'test'; ?></legend>
 			<div class="row">
 				<input id="cachecontrol-input-browser-cloudfront"
 					name="<?php echo esc_attr($this->settings_key); ?>[cachecontrol]" aria-describedby="cachecontrol-input-browser-cloudfront-description"

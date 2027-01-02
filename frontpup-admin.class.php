@@ -86,7 +86,7 @@ class FrontPup_Admin {
             [$this->admin_views['clear-cache'], 'view']
         );
 
-        $clear_cache_settings = get_option( 'frontpup_clear_cache', [] );
+        $clear_cache_settings = FrontPup::get_instance()->get_clear_cache_settings();
         if( ! empty( $clear_cache_settings['tag_based_caching_enabled'] ) ) {
             add_submenu_page(
                 'frontpup-plugin',

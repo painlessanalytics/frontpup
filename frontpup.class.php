@@ -50,7 +50,7 @@ class FrontPup {
         $this->set_unique_visitor_cookie();
 
         // Send cache tag header if tag-based caching is enabled
-        $clear_cache_settings = get_option( 'frontpup_clear_cache', [] );
+        $clear_cache_settings = $this->get_clear_cache_settings();
         if ( ! empty( $clear_cache_settings['tag_based_caching_enabled'] ) ) {
             $cache_tag = $this->get_cache_tag();
             if ( ! empty( $cache_tag ) ) {
@@ -138,12 +138,76 @@ class FrontPup {
         }
     }
 
+    /**
+     * Get the value of a define, or an empty string if it is not defined or empty
+     *
+     * @param string $name Constant name
+     * @return string
+     */
+    public static function get_define( string $name ): string {
+        $value = defined( $name ) ? constant( $name ) : '';
+        return is_scalar( $value ) ? trim( (string) $value ) : '';
+    }
+
+    /**
+     * Which clear cache settings are set in wp-config.php
+     *
+     * The access keys only count when both are set. When the distribution ID and
+     * both keys are set, clearing the cache is enabled as well.
+     *
+     * @return array{distribution_id: bool, credentials: bool, clear_cache_enabled: bool}
+     */
+    public function get_clear_cache_overrides(): array {
+        $distribution_id = self::get_define( 'FRONTPUP_DISTRIBUTION_ID' ) !== '';
+        $credentials     = self::get_define( 'FRONTPUP_ACCESS_KEY_ID' ) !== '' && self::get_define( 'FRONTPUP_SECRET_ACCESS_KEY' ) !== '';
+        return [
+            'distribution_id'     => $distribution_id,
+            'credentials'         => $credentials,
+            'clear_cache_enabled' => $distribution_id && $credentials,
+        ];
+    }
+
+    /**
+     * Get the final clear cache settings: the saved settings with the values from
+     * wp-config.php applied. Use this instead of reading the option directly.
+     *
+     * The access keys from wp-config.php are never added to the returned array, the
+     * 'wpconfig' credentials mode reads them when they are needed. Never save the
+     * returned array to the database.
+     *
+     * @param array|null $saved Saved settings, or null to read them from the database
+     * @return array Final settings, empty if nothing is saved and nothing is defined
+     */
+    public function get_clear_cache_settings( $saved = null ): array {
+        $settings = $saved ?? get_option( 'frontpup_clear_cache', [] );
+        if ( ! is_array( $settings ) ) {
+            $settings = [];
+        }
+
+        $overrides = $this->get_clear_cache_overrides();
+        if ( $overrides['distribution_id'] ) {
+            $settings['distribution_id'] = self::get_define( 'FRONTPUP_DISTRIBUTION_ID' );
+        }
+        if ( $overrides['credentials'] ) {
+            $settings['credentials_mode'] = 'wpconfig';
+            unset( $settings['access_key_id'], $settings['secret_access_key'] ); // Saved keys are not used
+        }
+        if ( $overrides['clear_cache_enabled'] ) {
+            $settings['clear_cache_enabled'] = 1;
+        }
+        return $settings;
+    }
+
+    /**
+     * Get the clear cache object
+     *
+     * @param array $clearCacheSettings Saved settings to use instead of the ones in the database
+     * @return FrontPup_Clear_Cache|null Null if nothing is saved and nothing is set in wp-config.php
+     */
     public function get_clear_cache_instance( $clearCacheSettings = [] ) {
         require_once plugin_dir_path( __FILE__ ) . 'clear-cache.class.php';
-        if( empty($clearCacheSettings) ) {
-            $clearCacheSettings = get_option( 'frontpup_clear_cache', [] ); // Clear cache settings
-        }
-        
+        $clearCacheSettings = $this->get_clear_cache_settings( empty($clearCacheSettings) ? null : $clearCacheSettings );
+
         if( empty($clearCacheSettings) ) {
             return null;
         }

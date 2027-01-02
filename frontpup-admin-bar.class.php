@@ -37,6 +37,9 @@ class FrontPup_AdminBar {
         // Clear cache ajax action
         add_action( 'wp_ajax_frontpup_clear_cache_action', [$this, 'wp_ajax_frontpup_clear_cache_action']);
 
+        // Block editor options menu
+        add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_block_editor_assets' ) );
+
         // Where do we want to load the menu bar depending on if admin or public side
         if ( is_admin() ) {
             add_action( 'wp_loaded', array( $this, 'wp_loaded' ) );
@@ -74,7 +77,7 @@ class FrontPup_AdminBar {
         }
 
         // Return if the enable clear cache is not set
-        $settings = get_option( 'frontpup_clear_cache', [] );
+        $settings = FrontPup::get_instance()->get_clear_cache_settings();
         if( empty($settings['clear_cache_enabled']) ) {
             return;
         }
@@ -115,7 +118,7 @@ class FrontPup_AdminBar {
      */
     public function wp_ajax_frontpup_clear_cache_action() {
 
-        $settings = get_option( 'frontpup_clear_cache', [] );
+        $settings = FrontPup::get_instance()->get_clear_cache_settings();
         if( empty($settings['clear_cache_enabled']) ) {
             wp_send_json_error( __( 'Clear cache disabled.', 'frontpup' ) );
             return;
@@ -158,12 +161,71 @@ class FrontPup_AdminBar {
      */
     public function enqueue_scripts() {
 
-        $settings = get_option( 'frontpup_clear_cache', [] );
+        $settings = FrontPup::get_instance()->get_clear_cache_settings();
         if( empty($settings['clear_cache_enabled']) ) {
             return;
         }
 
         wp_enqueue_style( 'frontpup-admin-bar', plugin_dir_url( __FILE__ ) . 'css/admin-bar.css', [], FRONTPUP_VERSION, 'all' );
+
+        $this->register_script();
+        wp_enqueue_script( 'frontpup-admin-bar' );
+    }
+
+    /**
+     * Enqueue the "Clear CloudFront Cache" item for the block editor options menu
+     *
+     * The editor can hide the admin bar (fullscreen and distraction free modes).
+     */
+    public function enqueue_block_editor_assets() {
+
+        if ( !current_user_can( 'manage_options' ) ) {
+            return;
+        }
+
+        $settings = FrontPup::get_instance()->get_clear_cache_settings();
+        if( empty($settings['clear_cache_enabled']) ) {
+            return;
+        }
+
+        // Post and site editors only. The widgets editor also runs this action, but it
+        // has no plugin menu and WordPress does not allow wp-editor to be loaded there.
+        $screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+        if ( !$screen || !in_array( $screen->base, [ 'post', 'site-editor' ], true ) ) {
+            return;
+        }
+
+        $this->register_script();
+        wp_enqueue_script(
+            'frontpup-editor-menu',
+            plugin_dir_url( __FILE__ ) . 'js/editor-menu.js',
+            [
+                'frontpup-admin-bar', // Sends the request
+                'wp-data',
+                'wp-editor',
+                'wp-element',
+                'wp-notices',
+                'wp-plugins',
+                $screen->base === 'post' ? 'wp-edit-post' : 'wp-edit-site',
+            ],
+            FRONTPUP_VERSION,
+            true
+        );
+        wp_localize_script( 'frontpup-editor-menu', 'frontpupEditorMenu', array(
+            'label' => __( 'Clear CloudFront Cache', 'frontpup' ),
+            'editor' => $screen->base === 'post' ? 'editPost' : 'editSite', // Before WordPress 6.6
+        ) );
+    }
+
+    /**
+     * Register the script that sends the clear cache request, used by the admin bar
+     * and the block editor
+     */
+    private function register_script() {
+
+        if( wp_script_is( 'frontpup-admin-bar', 'registered' ) ) {
+            return;
+        }
 
         $translation_array = array(
             'processing' => __( 'Processing request...', 'frontpup' ),
@@ -171,7 +233,7 @@ class FrontPup_AdminBar {
             'security_nonce' => wp_create_nonce('frontpup_clear_cache_nonce'),
         );
 
-        wp_enqueue_script( 'frontpup-admin-bar', plugin_dir_url( __FILE__ ) . 'js/admin-bar.js', [], FRONTPUP_VERSION, true );
+        wp_register_script( 'frontpup-admin-bar', plugin_dir_url( __FILE__ ) . 'js/admin-bar.js', [], FRONTPUP_VERSION, true );
         wp_localize_script( 'frontpup-admin-bar', 'frontpupClearCache', $translation_array );
     }
 };
