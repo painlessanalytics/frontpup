@@ -13,7 +13,7 @@ and this plugin adheres loosely to [Semantic Versioning](https://semver.org/).
 
 TBD
 
-## [1.9] - Unreleased
+## [1.9] - 2027-01-02
 
 Clear the cache from the block editor, and configure FrontPup from wp-config.php.
 
@@ -26,6 +26,7 @@ Clear the cache from the block editor, and configure FrontPup from wp-config.php
 - The secret access key saved in the database is no longer included in the settings page. Leave the field blank to keep the saved key
 - Fixed HTTP errors showing as "Error: Error: 500" in the admin bar
 - Fixed "Test credentials, clear cache upon saving" doing nothing the first time the settings are saved
+- Fixed the screen reader label of the Cache-Control options
 - Tested with WordPress 7.2
 
 ## [1.8] - 2026-08-31

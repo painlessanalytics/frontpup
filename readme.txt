@@ -157,7 +157,7 @@ Changelog
 
  Clear the cache from the block editor, and configure FrontPup from wp-config.php.
 
- - Released: TBD
+ - Released: 2027-01-02
  - Tested with WordPress 7.2
  - CHANGED: If FRONTPUP_ACCESS_KEY_ID and FRONTPUP_SECRET_ACCESS_KEY are both set in wp-config.php, they are now always used, whatever credentials method is saved. If you have these defines but use an IAM role or keys saved in the database, remove the defines before updating.
  - Added "Clear CloudFront Cache" to the options menu (three dots) of the post and site editors
@@ -167,6 +167,7 @@ Changelog
  - The secret access key saved in the database is no longer included in the settings page. Leave the field blank to keep the saved key
  - Fixed HTTP errors showing as "Error: Error: 500" in the admin bar
  - Fixed "Test credentials, clear cache upon saving" doing nothing the first time the settings are saved
+ - Fixed the screen reader label of the Cache-Control options
 
  = 1.8 =
 
