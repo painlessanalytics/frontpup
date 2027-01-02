@@ -264,8 +264,15 @@ define('FRONTPUP_SECRET_ACCESS_KEY', '&lt;YOUR-SECRET-ACCESS-KEY&gt;');
       <input
         type="password"
         name="<?php echo esc_attr($this->settings_key); ?>[secret_access_key]"
-        value="<?php echo esc_attr($settings['secret_access_key'] ?? ''); ?>"
+        value=""
+        autocomplete="new-password"
         class="regular-text">
+      <?php if( !empty($settings['secret_access_key']) ) { ?>
+      <p>
+        <strong><?php echo esc_html(__('A secret access key is saved. Leave blank to keep it.', 'frontpup')); ?></strong>
+        <?php echo esc_html(__('To remove the saved keys, clear the AWS Access Key ID and save.', 'frontpup')); ?>
+      </p>
+      <?php } ?>
       <p>
         <?php echo esc_html(__('Example: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY', 'frontpup')); ?>
       </p>

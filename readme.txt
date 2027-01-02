@@ -164,6 +164,8 @@ Changelog
  - Added the FRONTPUP_DISTRIBUTION_ID define to set the distribution ID in wp-config.php
  - Clearing the cache is enabled automatically when the distribution ID and both access keys are set in wp-config.php
  - Settings set in wp-config.php are read-only on the settings page and are never saved to the database
+ - The secret access key saved in the database is no longer included in the settings page. Leave the field blank to keep the saved key
+ - Fixed HTTP errors showing as "Error: Error: 500" in the admin bar
  - Fixed "Test credentials, clear cache upon saving" doing nothing the first time the settings are saved
 
  = 1.8 =

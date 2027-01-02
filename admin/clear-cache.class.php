@@ -41,6 +41,9 @@ class FrontPup_Admin_Clear_Cache extends FrontPup_Admin_Base {
    *
    * Settings set in wp-config.php are read-only on the settings page. Keep the values
    * saved earlier for them, whatever was submitted.
+   *
+   * The saved secret access key is never sent to the browser. A blank secret keeps the
+   * saved one, unless the access key ID is blank too, which removes both.
    */
   public function sanitize_settings( $input ) {
     $output = parent::sanitize_settings( $input );
@@ -58,6 +61,9 @@ class FrontPup_Admin_Clear_Cache extends FrontPup_Admin_Base {
     }
 
     $saved = get_option( $this->settings_key, [] );
+    if( $output['secret_access_key'] === '' && $output['access_key_id'] !== '' ) {
+      $output['secret_access_key'] = $saved['secret_access_key'] ?? '';
+    }
     foreach( $keep as $field ) {
       $output[$field] = $saved[$field] ?? $this->settings_defaults[$field];
     }

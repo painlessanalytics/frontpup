@@ -56,7 +56,7 @@ function frontpupRequestClearCache() {
         .then(response => {
             // Handle potential HTTP errors
             if (!response.ok) {
-                throw new Error('Error: ' + response.status);
+                throw new Error(response.status);
             }
             // Parse the response body as JSON
             return response.json();

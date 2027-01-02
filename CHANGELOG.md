@@ -23,6 +23,8 @@ Clear the cache from the block editor, and configure FrontPup from wp-config.php
 - Clearing the cache is enabled automatically when `FRONTPUP_DISTRIBUTION_ID`, `FRONTPUP_ACCESS_KEY_ID` and `FRONTPUP_SECRET_ACCESS_KEY` are all set, no settings need to be saved
 - Settings set in wp-config.php are read-only on the Clear Cache Settings page. Values saved earlier are kept, and values from wp-config.php are never saved to the database
 - Empty defines are treated as not set
+- The secret access key saved in the database is no longer included in the settings page. Leave the field blank to keep the saved key
+- Fixed HTTP errors showing as "Error: Error: 500" in the admin bar
 - Fixed "Test credentials, clear cache upon saving" doing nothing the first time the settings are saved
 - Tested with WordPress 7.2
 
